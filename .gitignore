@@ -1,0 +1,9 @@
+# Kişisel veriler GitHub'a yüklenmesin
+*.db
+*.csv
+
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/

@@ -20,7 +20,7 @@ F_KALIN = (F, 10, "bold")
 F_BASLIK = (F, 20, "bold")
 F_KART_BASLIK = (F, 12, "bold")
 F_DONEM = (F, 13, "bold")
-F_BUYUK = (F, 20, "bold")
+F_BUYUK = (F, 18, "bold")
 
 ARKA = "#f4f5fb"
 KART = "#ffffff"
@@ -172,7 +172,7 @@ class IstatKart(tk.Frame):
     def __init__(self, ust, baslik):
         super().__init__(ust, bg=KART, highlightthickness=1, highlightbackground=CIZGI)
         ic = tk.Frame(self, bg=KART)
-        ic.pack(fill="both", expand=True, padx=20, pady=16)
+        ic.pack(fill="both", expand=True, padx=20, pady=12)
         self.baslik = tk.Label(ic, text=baslik, font=F_KUCUK, bg=KART, fg=SOLUK)
         self.baslik.pack(anchor="w")
         self.deger = tk.Label(ic, text="", font=F_BUYUK, bg=KART, fg=YAZI)
@@ -565,7 +565,7 @@ class AnaEkran(tk.Frame):
 
     def _donem_cubugu(self):
         cubuk = tk.Frame(self, bg=ARKA)
-        cubuk.grid(row=1, column=0, sticky="ew", pady=(18, 16))
+        cubuk.grid(row=1, column=0, sticky="ew", pady=(14, 12))
         self.secici = Secici(cubuk, [GUNLUK, HAFTALIK, AYLIK], self.tur_degisti)
         self.secici.pack(side="left")
 
@@ -573,7 +573,7 @@ class AnaEkran(tk.Frame):
         gezinme.pack(side="left", padx=(20, 0))
         self.geri = Buton(gezinme, "‹", lambda: self.kaydir(-1), "gri", font=(F, 14, "bold"), padx=12, pady=2)
         self.geri.pack(side="left")
-        self.donem_yazisi = etiket(gezinme, "", F_DONEM, bg=ARKA, width=26)
+        self.donem_yazisi = etiket(gezinme, "", F_DONEM, bg=ARKA, width=22)
         self.donem_yazisi.pack(side="left", padx=6)
         self.ileri = Buton(gezinme, "›", lambda: self.kaydir(1), "gri", font=(F, 14, "bold"), padx=12, pady=2)
         self.ileri.pack(side="left")
@@ -582,7 +582,7 @@ class AnaEkran(tk.Frame):
 
     def _istatistikler(self):
         satir = tk.Frame(self, bg=ARKA)
-        satir.grid(row=2, column=0, sticky="ew", pady=(0, 16))
+        satir.grid(row=2, column=0, sticky="ew", pady=(0, 12))
         satir.columnconfigure((0, 1, 2), weight=1, uniform="istat")
         self.istat1 = IstatKart(satir, "Toplam harcama")
         self.istat2 = IstatKart(satir, "En çok harcanan")
@@ -633,13 +633,18 @@ class AnaEkran(tk.Frame):
 
     def _kategori_karti(self, ust):
         dis, ic = kart(ust, pady=16)
-        dis.pack(fill="both", expand=True, pady=(16, 0))
+        dis.pack(fill="both", expand=True, pady=(12, 0))
         baslik = tk.Frame(ic, bg=KART)
         baslik.pack(fill="x")
         etiket(baslik, "Kategorilere göre", F_KART_BASLIK).pack(side="left")
         etiket(ic, "Süzmek için bir kategoriye tıkla", F_KUCUK, "#a3a6b8").pack(anchor="w", pady=(0, 8))
-        self.ozet_tuval = tk.Canvas(ic, bg=KART, highlightthickness=0, height=120)
-        self.ozet_tuval.pack(fill="both", expand=True)
+        alan = tk.Frame(ic, bg=KART)
+        alan.pack(fill="both", expand=True)
+        self.ozet_tuval = tk.Canvas(alan, bg=KART, highlightthickness=0, height=60)
+        self.ozet_kaydirma = ttk.Scrollbar(alan, orient="vertical", command=self.ozet_tuval.yview,
+                                           style="Ince.Vertical.TScrollbar")
+        self.ozet_tuval.configure(yscrollcommand=self.ozet_kaydirma.set)
+        self.ozet_tuval.pack(side="left", fill="both", expand=True)
         self.ozet_tuval.bind("<Configure>", lambda e: self._ozeti_ciz())
         self.ozet_tuval.bind("<Button-1>", self._ozet_tiklandi)
         self.ozet_tuval.bind("<MouseWheel>", lambda e: self.ozet_tuval.yview_scroll(-e.delta // 120, "units"))
@@ -840,37 +845,43 @@ class AnaEkran(tk.Frame):
         if not dolu:
             t.create_text(g // 2, 40, text="Bu dönemde harcama yok", fill="#a3a6b8", font=F_NORMAL)
             t.configure(scrollregion=(0, 0, g, 80))
+            self.ozet_kaydirma.pack_forget()
             return
 
         y = 2
         for o in dolu:
             limit_var = self.tur == AYLIK and o["aylik_limit"]
-            yukseklik = 64
+            yukseklik = 56 if limit_var else 42
             if o["id"] == self.filtre_kategori_id:
-                t.create_rectangle(0, y, g, y + yukseklik - 6, fill=ANA_ACIK, outline="")
+                t.create_rectangle(0, y, g, y + yukseklik - 4, fill=ANA_ACIK, outline="")
             renk = self.renk(o["id"])
             yuzde = o["toplam"] * 100 / genel
-            t.create_oval(8, y + 9, 18, y + 19, fill=renk, outline="")
-            t.create_text(26, y + 14, text=o["isim"], anchor="w", font=F_NORMAL, fill=YAZI)
-            t.create_text(g - 8, y + 14, text=kurus_to_tl(o["toplam"]), anchor="e", font=F_KALIN, fill=YAZI)
+            t.create_oval(8, y + 7, 16, y + 15, fill=renk, outline="")
+            isim = t.create_text(24, y + 11, text=o["isim"], anchor="w", font=F_NORMAL, fill=YAZI)
+            sag_kenar = t.bbox(isim)[2] if t.bbox(isim) else 120
+            t.create_text(sag_kenar + 6, y + 11, text=f"%{yuzde:.0f}", anchor="w", font=F_KUCUK, fill=SOLUK)
+            t.create_text(g - 8, y + 11, text=kurus_to_tl(o["toplam"]), anchor="e", font=F_KALIN, fill=YAZI)
 
-            bar_y, bas_x, bit_x = y + 34, 10, g - 10
-            t.create_line(bas_x, bar_y, bit_x, bar_y, width=8, capstyle="round", fill=ZEMIN)
+            bar_y, bas_x, bit_x = y + 28, 10, g - 10
+            t.create_line(bas_x, bar_y, bit_x, bar_y, width=6, capstyle="round", fill=ZEMIN)
             dolu_x = bas_x + (bit_x - bas_x) * min(yuzde, 100) / 100
             asim = limit_var and o["toplam"] > o["aylik_limit"]
             if dolu_x > bas_x + 1:
-                t.create_line(bas_x, bar_y, dolu_x, bar_y, width=8, capstyle="round",
+                t.create_line(bas_x, bar_y, dolu_x, bar_y, width=6, capstyle="round",
                               fill=KIRMIZI if asim else renk)
-
-            alt = f"%{yuzde:.0f}  ·  {o['adet']} harcama"
-            t.create_text(10, y + 52, text=alt, anchor="w", font=F_KUCUK, fill=SOLUK)
             if limit_var:
                 oran = o["toplam"] * 100 / o["aylik_limit"]
                 r = KIRMIZI if oran > 100 else TURUNCU if oran >= 80 else SOLUK
-                t.create_text(g - 8, y + 52, anchor="e", font=F_KUCUK, fill=r,
-                              text=f"Limit {kurus_to_tl(o['aylik_limit'])} · %{oran:.0f}")
+                t.create_text(10, y + 43, anchor="w", font=F_KUCUK, fill=r,
+                              text=f"Aylık limit {kurus_to_tl(o['aylik_limit'])}  ·  %{oran:.0f} kullanıldı")
             self._ozet_satirlari.append((y, y + yukseklik, o["id"]))
             y += yukseklik
+        # sığmıyorsa kaydırma çubuğunu göster
+        if y > t.winfo_height() + 2:
+            if not self.ozet_kaydirma.winfo_ismapped():
+                self.ozet_kaydirma.pack(side="right", fill="y", padx=(4, 0))
+        else:
+            self.ozet_kaydirma.pack_forget()
         t.configure(scrollregion=(0, 0, g, y))
 
     def _ozet_tiklandi(self, olay):

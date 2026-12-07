@@ -124,6 +124,23 @@ class Veritabani:
 
             CREATE INDEX IF NOT EXISTS idx_harcama_kullanici_tarih
                 ON harcamalar (kullanici_id, tarih_saat);
+
+            -- Veriyi numarayla saklayıp isimle göstermek için hazır görünüm (view).
+            -- DB Browser'da tablolar listesinde 'harcama_listesi' olarak görünür.
+            CREATE VIEW IF NOT EXISTS harcama_listesi AS
+            SELECT h.id,
+                   u.kullanici_adi,
+                   u.ad || ' ' || u.soyad                    AS ad_soyad,
+                   k.isim                                    AS kategori,
+                   printf('%.2f', h.tutar / 100.0)           AS tutar_tl,
+                   h.aciklama                                AS notu,
+                   substr(h.tarih_saat, 9, 2) || '.' || substr(h.tarih_saat, 6, 2) || '.' ||
+                   substr(h.tarih_saat, 1, 4)                AS tarih,
+                   substr(h.tarih_saat, 12, 5)               AS saat
+            FROM harcamalar h
+            JOIN kullanicilar u ON u.id = h.kullanici_id
+            JOIN kategoriler  k ON k.id = h.kategori_id
+            ORDER BY h.tarih_saat DESC;
             """
         )
         self.baglanti.commit()
