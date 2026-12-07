@@ -3,8 +3,7 @@
 Harcamalarını kategorilere ayırarak kaydeden, aylık toplamları ve en çok neye para harcadığını gösteren bir masaüstü uygulaması.
 **Python**, **Tkinter** ve **SQLite** ile yazıldı. Ek kütüphane gerektirmez.
 
-<!-- Ekran görüntüsü eklemek için: görüntüyü "ekran.png" adıyla bu klasöre koy ve aşağıdaki satırın başındaki işaretleri kaldır -->
-<!-- ![Ekran görüntüsü](ekran.png) -->
+![Ekran görüntüsü](ekran.png)
 
 ## Özellikler
 
