@@ -24,8 +24,8 @@ Bilgisayarında **Python 3.9 veya üstü** olması yeterli ([python.org](https:/
 Windows'ta kurarken **"Add Python to PATH"** kutusunu işaretle.
 
 ```bash
-git clone https://github.com/KULLANICI_ADIN/harcama-takipcisi.git
-cd harcama-takipcisi
+git clone https://github.com/silasah1n/harcama_takipcisi.git
+cd harcama_takipcisi
 python main.py
 ```
 
@@ -49,7 +49,7 @@ Kişisel veri içerdiği için `.gitignore` sayesinde GitHub'a yüklenmez.
 ## Proje yapısı
 
 ```
-harcama-takipcisi/
+harcama_takipcisi/
 ├── main.py          # Uygulamayı başlatır
 ├── arayuz.py        # Pencereler, butonlar, tablolar (Tkinter)
 ├── veritabani.py    # Tüm veritabanı işlemleri (SQLite)
